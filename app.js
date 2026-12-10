@@ -1,6 +1,7 @@
 (() => {
   const state = {
     sessions: [],
+    sessionCache: new Map(),
     day: 'all',
     handler: 'all',
     query: '',
@@ -175,6 +176,28 @@
     }
   }
 
+  async function fetchSessionData(slug) {
+    if (state.sessionCache.has(slug)) {
+      return state.sessionCache.get(slug);
+    }
+    const promise = fetch(`/data/sessions/${encodeURIComponent(slug)}.json`)
+      .then((resp) => {
+        if (!resp.ok) throw new Error('Session notes not found');
+        return resp.json();
+      })
+      .catch((err) => {
+        state.sessionCache.delete(slug);
+        throw err;
+      });
+    state.sessionCache.set(slug, promise);
+    return promise;
+  }
+
+  function prefetchSession(slug) {
+    if (!slug || state.sessionCache.has(slug)) return;
+    fetchSessionData(slug).catch(() => {});
+  }
+
   async function openSession(slug, push = true) {
     state.currentSlug = slug;
     if (push) {
@@ -185,15 +208,17 @@
     els.directoryView.classList.add('hidden');
     els.readerView.classList.remove('hidden');
     syncTocForViewport();
-    els.readerContent.innerHTML = '<p style="color:var(--ink-muted)">Loading study notes…</p>';
-    els.tocNav.innerHTML = '';
+    if (!state.sessionCache.has(slug)) {
+      els.readerContent.innerHTML = '<p style="color:var(--ink-muted)">Loading study notes…</p>';
+      els.tocNav.innerHTML = '';
+    }
     window.scrollTo({ top: 0, behavior: 'instant' });
 
     try {
-      const resp = await fetch(`/data/sessions/${encodeURIComponent(slug)}.json`, { cache: 'no-cache' });
-      if (!resp.ok) throw new Error('Session notes not found');
-      const data = await resp.json();
-      renderSessionNotes(data);
+      const data = await fetchSessionData(slug);
+      if (state.currentSlug === slug) {
+        renderSessionNotes(data);
+      }
     } catch (err) {
       els.readerContent.innerHTML = `
         <div class="empty-state">
@@ -399,6 +424,13 @@
       openSession(card.dataset.slug, true);
     });
 
+    const onPrefetch = (e) => {
+      const card = e.target.closest('a.session-card');
+      if (card && card.dataset.slug) prefetchSession(card.dataset.slug);
+    };
+    els.sessionList.addEventListener('pointerenter', onPrefetch, true);
+    els.sessionList.addEventListener('touchstart', onPrefetch, { passive: true });
+
     els.backLink.addEventListener('click', (e) => {
       e.preventDefault();
       showDirectory(true);
@@ -453,8 +485,22 @@
   async function init() {
     initTheme();
     bindEvents();
+
+    const preloaded = window.__MLR_INDEX__;
+    if (preloaded && Array.isArray(preloaded.sessions)) {
+      state.sessions = preloaded.sessions;
+      renderFilters();
+      renderDirectory();
+      routeFromUrl();
+      // Warm the first session in the background for instant tap
+      if (!state.currentSlug && state.sessions[0]) {
+        prefetchSession(state.sessions[0].slug);
+      }
+      return;
+    }
+
     try {
-      const resp = await fetch('/data/index.json', { cache: 'no-cache' });
+      const resp = await fetch('/data/index.json');
       const data = await resp.json();
       state.sessions = Array.isArray(data.sessions) ? data.sessions : [];
       renderFilters();
