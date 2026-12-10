@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MLRNOTES — MLR 2026 Session Notes Directory</title>
+  <meta name="description" content="A minimalist directory of structured study notes, Scriptures, and timestamped takeaways from the Ministers' Leadership Retreat (MLR) 2026 — IF MY PEOPLE…" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand" id="brand-home" aria-label="MLRNOTES Home">
+        <span class="brand-mark">MLRNOTES</span>
+        <span class="brand-tag">MLR 2026 · IF MY PEOPLE…</span>
+      </a>
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Toggle color theme" title="Toggle light/dark mode">
+          <span class="theme-icon" aria-hidden="true">◐</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- DIRECTORY VIEW -->
+    <section id="directory-view" class="view">
+      <div class="hero">
+        <p class="eyebrow">Ministers' Leadership Retreat 2026 · 2 Chronicles 7:13–14</p>
+        <h1 class="hero-title">Session Notes &amp; Study Directory</h1>
+        <p class="hero-subtitle">
+          Structured, timestamped notes from every MLR session — complete with session handlers, Scripture references, key quotes, and personal reflection points.
+        </p>
+      </div>
+
+      <div class="controls" role="search">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="search-input"
+            class="search-input"
+            placeholder="Search by session, handler, Scripture, or topic…"
+            autocomplete="off"
+          />
+          <kbd class="search-kbd">/</kbd>
+        </div>
+
+        <div class="filter-row">
+          <div class="pill-group" id="day-filters" aria-label="Filter by day"></div>
+          <label class="select-wrap">
+            <span class="sr-only">Filter by session handler</span>
+            <select id="handler-filter" class="handler-select">
+              <option value="all">All Session Handlers</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <div class="meta-bar">
+        <span id="session-count" class="meta-count">Loading sessions…</span>
+      </div>
+
+      <div id="session-list" class="session-list" aria-live="polite"></div>
+    </section>
+
+    <!-- READER VIEW -->
+    <article id="reader-view" class="view hidden" aria-live="polite">
+      <div class="reader-nav">
+        <a href="/" id="back-to-directory" class="back-link">← All Sessions</a>
+        <div class="reader-tools">
+          <a id="watch-youtube-btn" href="#" target="_blank" rel="noopener noreferrer" class="tool-btn tool-btn-primary">
+            Watch Segment ↗
+          </a>
+          <button type="button" id="copy-link-btn" class="tool-btn">Copy Link</button>
+          <button type="button" id="print-btn" class="tool-btn">Print / PDF</button>
+        </div>
+      </div>
+
+      <div class="reader-layout">
+        <aside class="toc-sidebar" id="toc-sidebar" aria-label="Table of contents">
+          <p class="toc-heading">On this page</p>
+          <nav id="toc-nav" class="toc-nav"></nav>
+        </aside>
+
+        <div class="reader-content" id="reader-content"></div>
+      </div>
+    </article>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>MLRNOTES · Ministers' Leadership Retreat 2026</span>
+      <span>Built for distraction-free study &amp; meditation</span>
+    </div>
+  </footer>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
