@@ -487,13 +487,42 @@ main.container {
   top: 84px;
 }
 
-.toc-heading {
+.toc-details {
+  display: block;
+}
+
+.toc-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  user-select: none;
   margin: 0 0 10px;
+}
+
+.toc-summary::-webkit-details-marker {
+  display: none;
+}
+
+.toc-heading {
+  margin: 0;
   font-family: var(--font-mono);
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--ink-soft);
+}
+
+.toc-chevron {
+  display: none;
+  font-size: 13px;
+  color: var(--ink-soft);
+  transition: transform 0.16s ease;
+}
+
+.toc-details[open] .toc-chevron {
+  transform: rotate(180deg);
 }
 
 .toc-nav {
@@ -502,6 +531,30 @@ main.container {
   gap: 6px;
   border-left: 1px solid var(--border);
   padding-left: 12px;
+}
+
+.scroll-top-btn {
+  position: fixed;
+  right: 18px;
+  bottom: 20px;
+  z-index: 40;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 16px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.scroll-top-btn:hover {
+  transform: translateY(-2px);
 }
 
 .toc-link {
@@ -727,25 +780,358 @@ main.container {
 @media (max-width: 840px) {
   .reader-layout {
     grid-template-columns: 1fr;
-    gap: 24px;
+    gap: 20px;
   }
 
   .toc-sidebar {
     position: static;
-    padding: 14px 16px;
+    padding: 12px 14px;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
   }
 
+  .toc-summary {
+    margin: 0;
+  }
+
+  .toc-details[open] .toc-summary {
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .toc-chevron {
+    display: inline-block;
+  }
+
+  .toc-nav {
+    border-left: none;
+    padding-left: 0;
+    gap: 2px;
+  }
+
+  .toc-link {
+    padding: 6px 2px;
+    font-size: 14px;
+  }
+}
+
+@media (max-width: 640px) {
+  .container {
+    padding: 0 16px;
+  }
+
+  main.container {
+    padding-top: 18px;
+    padding-bottom: 64px;
+  }
+
+  .topbar-inner {
+    height: 54px;
+  }
+
+  .brand {
+    gap: 8px;
+  }
+
+  .brand-mark {
+    font-size: 13.5px;
+  }
+
   .brand-tag {
+    font-size: 11px;
+    padding-left: 8px;
+    max-width: 155px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .icon-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .hero {
+    padding: 8px 0 22px;
+  }
+
+  .eyebrow {
+    font-size: 10.5px;
+    margin-bottom: 8px;
+  }
+
+  .hero-title {
+    font-size: 28px;
+    margin-bottom: 10px;
+  }
+
+  .hero-subtitle {
+    font-size: 14.5px;
+    line-height: 1.55;
+  }
+
+  .controls {
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .search-input {
+    height: 44px;
+    font-size: 16px;
+    padding: 0 14px 0 38px;
+  }
+
+  .search-kbd {
     display: none;
+  }
+
+  .filter-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .pill-group {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+
+  .pill-group::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pill {
+    flex: 0 0 auto;
+    padding: 7px 14px;
+    font-size: 13.5px;
+  }
+
+  .select-wrap {
+    width: 100%;
+  }
+
+  .handler-select {
+    width: 100%;
+    height: 40px;
+    font-size: 15px;
+    border-radius: var(--radius-sm);
+  }
+
+  .session-card {
+    padding: 18px 16px;
+  }
+
+  .card-top {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 3px;
+    margin-bottom: 8px;
+  }
+
+  .card-title {
+    font-size: 21px;
+    line-height: 1.24;
+  }
+
+  .card-handler {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    font-size: 13px;
+    margin-bottom: 10px;
+  }
+
+  .card-summary {
+    font-size: 14px;
+    line-height: 1.55;
+    margin-bottom: 14px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .card-cta {
+    font-size: 13.5px;
+  }
+
+  /* Reader mobile navigation & action bar */
+  .reader-nav {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding-bottom: 16px;
+    margin-bottom: 20px;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 0;
+    font-size: 14px;
+  }
+
+  .reader-tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .tool-btn {
+    justify-content: center;
+    height: 40px;
+    font-size: 13.5px;
+  }
+
+  .tool-btn-primary {
+    grid-column: 1 / -1;
+  }
+
+  .note-header {
+    margin-bottom: 22px;
+  }
+
+  .note-title {
+    font-size: 27px;
+    line-height: 1.2;
+    margin-bottom: 14px;
+  }
+
+  .note-meta-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px 14px;
+    padding: 14px;
+    font-size: 13px;
+  }
+
+  .note-meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .overview-box {
+    margin: 20px 0 26px;
+    padding: 16px;
+  }
+
+  .overview-box p {
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  .note-section {
+    margin-bottom: 28px;
+    scroll-margin-top: 68px;
+  }
+
+  .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding-bottom: 10px;
+  }
+
+  .section-title {
+    font-size: 21px;
+    line-height: 1.26;
+  }
+
+  .ts-chip {
+    padding: 4px 9px;
+    font-size: 12px;
+  }
+
+  .note-list,
+  .reflection-list {
+    padding-left: 18px;
+    font-size: 15px;
+    line-height: 1.68;
+  }
+
+  .note-list li {
+    margin-bottom: 9px;
+  }
+
+  .note-quote {
+    padding: 12px 14px;
+    font-size: 16px;
+  }
+
+  /* Responsive Scripture cards (no horizontal scroll on mobile) */
+  .scripture-table-wrap {
+    overflow: visible;
+    border: none;
+    background: transparent;
+  }
+
+  .scripture-table,
+  .scripture-table tbody,
+  .scripture-table tr,
+  .scripture-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .scripture-table thead {
+    display: none;
+  }
+
+  .scripture-table tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px 10px;
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+  }
+
+  .scripture-table td {
+    padding: 0;
+    border-bottom: none;
+  }
+
+  .scripture-table td.scripture-ref {
+    grid-column: 1;
+    grid-row: 1;
+    white-space: normal;
+    font-size: 14px;
+    align-self: center;
+  }
+
+  .scripture-table td.scripture-time {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
+    align-self: center;
+  }
+
+  .scripture-table td.scripture-note {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink-muted);
   }
 }
 
 /* Print / PDF */
 @media print {
-  .topbar, .reader-nav, .toc-sidebar, .footer {
+  .topbar, .reader-nav, .toc-sidebar, .scroll-top-btn, .footer {
     display: none !important;
   }
   body {

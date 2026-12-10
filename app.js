@@ -17,6 +17,8 @@
     searchInput: document.getElementById('search-input'),
     readerContent: document.getElementById('reader-content'),
     tocNav: document.getElementById('toc-nav'),
+    tocDetails: document.getElementById('toc-details'),
+    scrollTopBtn: document.getElementById('scroll-top-btn'),
     watchBtn: document.getElementById('watch-youtube-btn'),
     copyLinkBtn: document.getElementById('copy-link-btn'),
     printBtn: document.getElementById('print-btn'),
@@ -164,6 +166,15 @@
       .join('');
   }
 
+  function syncTocForViewport() {
+    if (!els.tocDetails) return;
+    if (window.innerWidth <= 840) {
+      els.tocDetails.removeAttribute('open');
+    } else {
+      els.tocDetails.setAttribute('open', '');
+    }
+  }
+
   async function openSession(slug, push = true) {
     state.currentSlug = slug;
     if (push) {
@@ -173,6 +184,7 @@
 
     els.directoryView.classList.add('hidden');
     els.readerView.classList.remove('hidden');
+    syncTocForViewport();
     els.readerContent.innerHTML = '<p style="color:var(--ink-muted)">Loading study notes…</p>';
     els.tocNav.innerHTML = '';
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -283,8 +295,8 @@
                     return `
                       <tr>
                         <td class="scripture-ref">${esc(sc.ref)}</td>
-                        <td>${link}</td>
-                        <td>${formatInline(sc.note)}</td>
+                        <td class="scripture-time">${link}</td>
+                        <td class="scripture-note">${formatInline(sc.note)}</td>
                       </tr>
                     `;
                   })
@@ -407,6 +419,24 @@
     });
 
     els.printBtn.addEventListener('click', () => window.print());
+
+    els.tocNav.addEventListener('click', (e) => {
+      if (e.target.closest('a.toc-link') && window.innerWidth <= 840 && els.tocDetails) {
+        els.tocDetails.removeAttribute('open');
+      }
+    });
+
+    if (els.scrollTopBtn) {
+      els.scrollTopBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+      window.addEventListener(
+        'scroll',
+        () => {
+          const show = Boolean(state.currentSlug) && window.scrollY > 360;
+          els.scrollTopBtn.classList.toggle('hidden', !show);
+        },
+        { passive: true }
+      );
+    }
 
     window.addEventListener('popstate', routeFromUrl);
 

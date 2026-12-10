@@ -85,12 +85,19 @@
 
       <div class="reader-layout">
         <aside class="toc-sidebar" id="toc-sidebar" aria-label="Table of contents">
-          <p class="toc-heading">On this page</p>
-          <nav id="toc-nav" class="toc-nav"></nav>
+          <details class="toc-details" id="toc-details" open>
+            <summary class="toc-summary">
+              <span class="toc-heading">On this page</span>
+              <span class="toc-chevron" aria-hidden="true">▾</span>
+            </summary>
+            <nav id="toc-nav" class="toc-nav"></nav>
+          </details>
         </aside>
 
         <div class="reader-content" id="reader-content"></div>
       </div>
+
+      <button type="button" id="scroll-top-btn" class="scroll-top-btn hidden" aria-label="Back to top" title="Back to top">↑</button>
     </article>
   </main>
 
